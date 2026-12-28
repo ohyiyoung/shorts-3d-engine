@@ -1,0 +1,262 @@
+{
+  "id": "sistem_dam_60s",
+  "title": "Cara Kerja Sistem Bendungan & PLTA (60 Detik)",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 60.0,
+    "background": "#73b3ea"
+  },
+  "lighting": {
+    "preset": "daylight",
+    "sunPosition": [10, 17, 13],
+    "sunIntensity": 2.4,
+    "ambientIntensity": 0.60,
+    "hemiIntensity": 0.82,
+    "shadowMapSize": 1536,
+    "fogColor": "#c6e2f8",
+    "fogNear": 30,
+    "fogFar": 90
+  },
+  "environment": {
+    "type": "valley_cutaway",
+    "frontZ": 1.85
+  },
+  "objects": [
+    {
+      "id": "dam_wall",
+      "type": "dam_wall",
+      "position": [0.0, 0.0, 0.0],
+      "visible": false
+    },
+    {
+      "id": "reservoir_water",
+      "type": "water_block",
+      "position": [-5.52, -1.35, -0.32],
+      "props": {
+        "width": 9.1,
+        "height": 3.55,
+        "depth": 4.25,
+        "color": "#2695e0",
+        "opacity": 0.82
+      }
+    },
+    {
+      "id": "downstream_river",
+      "type": "water_block",
+      "position": [8.68, -1.35, -0.32],
+      "props": {
+        "width": 14.5,
+        "height": 0.92,
+        "depth": 4.25,
+        "color": "#3ab0e8",
+        "opacity": 0.78
+      }
+    },
+    {
+      "id": "pressure_arrows",
+      "type": "pressure_arrows",
+      "position": [-1.18, 0.0, 1.88],
+      "visible": false
+    },
+    {
+      "id": "spillway_gate",
+      "type": "spillway_gate",
+      "position": [-0.88, 2.22, -0.45],
+      "visible": false
+    },
+    {
+      "id": "spillway_water",
+      "type": "spillway_water",
+      "position": [0.0, 0.0, 0.0],
+      "visible": false
+    },
+    {
+      "id": "penstock_pipe",
+      "type": "penstock_pipe",
+      "position": [0.0, 0.0, 0.0],
+      "visible": false
+    },
+    {
+      "id": "turbine_wheel",
+      "type": "turbine_wheel",
+      "position": [0.85, -0.82, 0.86],
+      "visible": false
+    },
+    {
+      "id": "generator_unit",
+      "type": "generator_unit",
+      "position": [0.85, 0.22, 0.86],
+      "visible": false
+    },
+    {
+      "id": "pylon_main",
+      "type": "pylon",
+      "position": [2.85, 0.28, -0.55],
+      "scale": 1.0
+    },
+    {
+      "id": "village_house_1",
+      "type": "village_house",
+      "position": [4.65, 0.28, -0.95],
+      "rotation": [0, -0.25, 0],
+      "scale": 0.95
+    },
+    {
+      "id": "power_lines",
+      "type": "power_lines",
+      "position": [0.0, 0.0, 0.0],
+      "visible": false,
+      "props": {
+        "spans": [
+          [[0.85, 1.12, 0.86], [2.85, 2.43, -0.55]],
+          [[2.85, 2.43, -0.55], [4.55, 1.48, -0.95]]
+        ]
+      }
+    }
+  ],
+  "camera": {
+    "fov": 48,
+    "initialPosition": [0.8, 2.4, 15.2],
+    "initialTarget": [0.0, 0.35, -0.5],
+    "keyframes": [
+      { "t": 0.0, "position": [0.8, 2.4, 15.2], "target": [0.0, 0.35, -0.5], "ease": "power2.inOut" },
+      { "t": 6.5, "position": [0.5, 1.9, 13.8], "target": [0.0, 0.2, -0.2], "ease": "power2.inOut" },
+      { "t": 12.8, "position": [-0.85, 1.35, 12.6], "target": [-0.85, 0.45, 0.2], "ease": "power2.inOut" },
+      { "t": 19.0, "position": [0.25, 2.0, 11.8], "target": [-0.15, 0.95, -0.2], "ease": "power2.inOut" },
+      { "t": 25.5, "position": [0.25, 0.45, 9.6], "target": [0.15, -0.1, 0.72], "ease": "power2.inOut" },
+      { "t": 33.5, "position": [0.45, 0.05, 9.2], "target": [0.42, -0.25, 0.80], "ease": "power1.inOut" },
+      { "t": 40.5, "position": [0.75, 0.20, 9.0], "target": [0.72, -0.15, 0.82], "ease": "power2.inOut" },
+      { "t": 47.5, "position": [2.85, 1.75, 11.6], "target": [2.85, 1.05, -0.55], "ease": "power2.inOut" },
+      { "t": 54.0, "position": [1.55, 2.15, 15.4], "target": [0.85, 0.35, -0.3], "ease": "power2.inOut" },
+      { "t": 60.0, "position": [0.95, 2.05, 15.0], "target": [0.55, 0.25, -0.3], "ease": "power2.inOut" }
+    ]
+  },
+  "animations": [
+    { "target": "dam_wall", "action": "reveal", "t": 6.2, "duration": 1.4, "offset": [0, -3.9, 0], "ease": "power3.out" },
+    { "target": "reservoir_water", "action": "fill", "t": 11.8, "duration": 4.2, "from": 0.14, "to": 1.0, "ease": "power2.inOut" },
+    { "target": "downstream_river", "action": "fill", "t": 0.0, "duration": 0.1, "from": 0.48, "to": 0.48 },
+    { "target": "downstream_river", "action": "fill", "t": 19.6, "duration": 4.0, "from": 0.48, "to": 1.0, "ease": "power2.out" },
+    { "target": "pressure_arrows", "action": "fade", "t": 13.0, "duration": 0.8, "from": 0, "to": 1 },
+    { "target": "pressure_arrows", "action": "fade", "t": 17.8, "duration": 0.7, "from": 1, "to": 0 },
+    { "target": "spillway_gate", "action": "reveal", "t": 18.2, "duration": 0.65, "offset": [0, 1.4, 0], "ease": "power3.out" },
+    { "target": "spillway_gate", "action": "move", "t": 19.3, "duration": 0.85, "to": [-0.88, 2.82, -0.45], "ease": "power2.inOut" },
+    { "target": "spillway_water", "action": "fade", "t": 19.6, "duration": 0.6, "from": 0, "to": 1 },
+    { "target": "spillway_water", "action": "fade", "t": 24.4, "duration": 0.8, "from": 1, "to": 0 },
+    { "target": "spillway_gate", "action": "move", "t": 23.8, "duration": 0.75, "to": [-0.88, 2.22, -0.45], "ease": "power2.inOut" },
+    { "target": "penstock_pipe", "action": "reveal", "t": 25.0, "duration": 0.95, "offset": [-2.2, 0.4, 0], "ease": "power3.out" },
+    { "target": "turbine_wheel", "action": "reveal", "t": 31.2, "duration": 0.75, "offset": [0, -1.3, 0], "ease": "back.out(1.3)" },
+    { "target": "turbine_wheel", "action": "spin", "t": 32.0, "duration": 28.0, "axis": "z", "turns": 34, "ease": "power1.in" },
+    { "target": "generator_unit", "action": "reveal", "t": 41.8, "duration": 0.85, "offset": [0, 1.6, 0], "ease": "back.out(1.2)" },
+    { "target": "generator_unit", "action": "glow_on", "t": 43.2, "duration": 1.6, "from": 0, "to": 2.4 },
+    { "target": "power_lines", "action": "fade", "t": 47.6, "duration": 0.85, "from": 0, "to": 1 },
+    { "target": "village_house_1", "action": "glow_on", "t": 49.4, "duration": 1.4, "from": 0, "to": 2.8 }
+  ],
+  "vfx": [
+    {
+      "type": "dust_burst",
+      "t": 6.4,
+      "duration": 1.8,
+      "position": [0.1, 0.2, 1.9],
+      "spread": [4.5, 1.6, 0.9],
+      "count": 20,
+      "color": "#c9a279"
+    },
+    {
+      "type": "highlight_ring",
+      "t": 9.8,
+      "duration": 1.1,
+      "position": [0.15, -0.85, 0.95],
+      "innerRadius": 0.55,
+      "outerRadius": 0.72,
+      "color": "#ffd166"
+    },
+    {
+      "type": "highlight_ring",
+      "t": 37.2,
+      "duration": 1.2,
+      "position": [0.85, -0.82, 1.18],
+      "innerRadius": 0.42,
+      "outerRadius": 0.56,
+      "color": "#48cae4"
+    },
+    {
+      "type": "highlight_ring",
+      "t": 43.8,
+      "duration": 1.2,
+      "position": [0.85, 0.47, 1.25],
+      "innerRadius": 0.42,
+      "outerRadius": 0.56,
+      "color": "#ffd166"
+    },
+    {
+      "type": "flow_stream",
+      "t": 30.2,
+      "count": 16,
+      "speed": 0.65,
+      "radius": 0.085,
+      "color": "#8be4ff",
+      "emissive": "#1ca3ec",
+      "points": [
+        [-1.35, 0.86, 0.88],
+        [-0.45, 0.56, 0.88],
+        [0.35, -0.35, 0.88],
+        [0.85, -0.82, 0.88],
+        [1.85, -0.85, 0.88],
+        [3.4, -0.72, 0.88]
+      ]
+    },
+    {
+      "type": "flow_stream",
+      "t": 48.2,
+      "count": 12,
+      "speed": 0.55,
+      "radius": 0.075,
+      "color": "#ffe169",
+      "emissive": "#ffaa00",
+      "points": [
+        [0.85, 1.12, 0.86],
+        [1.85, 1.63, 0.15],
+        [2.85, 2.43, -0.55],
+        [3.70, 1.82, -0.75],
+        [4.55, 1.48, -0.95]
+      ]
+    }
+  ],
+  "audio": {
+    "ambientBed": true,
+    "narration": {
+      "voice": "id-ID-ArdiNeural",
+      "rate": "+4%",
+      "segments": [
+        { "id": "d01", "start": 0.3, "text": "Bagaimana bendungan raksasa bisa menahan jutaan liter air sekaligus menghasilkan listrik?" },
+        { "id": "d02", "start": 6.4, "text": "Semuanya dimulai dari tembok beton besar yang miring dan jauh lebih tebal di bagian bawah." },
+        { "id": "d03", "start": 12.6, "text": "Ini penting karena tekanan air semakin kuat saat kedalaman bertambah." },
+        { "id": "d04", "start": 18.4, "text": "Di bagian atas ada pintu pelimpah yang bisa dibuka agar air berlebih tidak meluap melewati puncak." },
+        { "id": "d05", "start": 24.8, "text": "Untuk menghasilkan listrik, pintu air masuk dibuka di sisi waduk menuju pipa pesat." },
+        { "id": "d06", "start": 30.8, "text": "Air bertekanan tinggi meluncur deras menuruni pipa menuju rumah pembangkit di dasar bendungan." },
+        { "id": "d07", "start": 36.8, "text": "Aliran deras ini langsung memutar bilah turbin dengan kecepatan tinggi." },
+        { "id": "d08", "start": 42.4, "text": "Poros turbin menggerakkan generator yang mengubah energi gerak menjadi energi listrik." },
+        { "id": "d09", "start": 48.2, "text": "Listrik kemudian disalurkan lewat menara transmisi menuju rumah dan kota." },
+        { "id": "d10", "start": 53.6, "text": "Setelah memutar turbin, air kembali mengalir tenang ke sungai tanpa habis atau tercemar." }
+      ]
+    },
+    "sfx": [
+      { "type": "whoosh", "t": 0.1, "duration": 0.9, "gain": 0.08 },
+      { "type": "excavate", "t": 5.9, "duration": 1.6, "gain": 0.22 },
+      { "type": "thud", "t": 7.6, "gain": 0.32 },
+      { "type": "water", "t": 12.0, "duration": 4.2, "gain": 0.13 },
+      { "type": "pipe_click", "t": 19.3, "pitch": 360.0, "gain": 0.18 },
+      { "type": "water", "t": 19.6, "duration": 5.2, "gain": 0.19 },
+      { "type": "pipe_click", "t": 25.8, "pitch": 420.0, "gain": 0.20 },
+      { "type": "water", "t": 30.4, "duration": 8.0, "gain": 0.16 },
+      { "type": "turbine", "t": 32.0, "duration": 16.0, "gain": 0.10 },
+      { "type": "chime", "t": 37.2, "pitch": 659.25, "gain": 0.10 },
+      { "type": "electric", "t": 43.4, "gain": 0.14 },
+      { "type": "chime", "t": 43.9, "pitch": 783.99, "gain": 0.10 },
+      { "type": "electric", "t": 49.4, "gain": 0.15 },
+      { "type": "whoosh", "t": 53.4, "duration": 1.1, "gain": 0.09 }
+    ]
+  }
+}

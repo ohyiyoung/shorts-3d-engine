@@ -141,6 +141,36 @@ def add_soft_ambient_bed(buf_l, buf_r, dur_s: float, amp: float = 0.035):
         buf_r[k] += (pad * 0.50 + breeze * 0.50) * amp * max(0.0, fade)
 
 
+def add_turbine_hum(buf_l, buf_r, start_s: float, dur_s: float, amp: float = 0.09):
+    i0 = int(start_s * SR)
+    n = int(dur_s * SR)
+    for k in range(n):
+        idx = i0 + k
+        if idx >= len(buf_l):
+            break
+        u = k / max(1, n)
+        env = min(1.0, u / 0.12) * min(1.0, (1 - u) / 0.12)
+        f = 82.0 + 48.0 * min(1.0, u / 0.35)
+        t = k / SR
+        val = (math.sin(2 * math.pi * f * t) * 0.55 + math.sin(2 * math.pi * f * 2 * t) * 0.28) * env * amp
+        buf_l[idx] += val
+        buf_r[idx] += val * 0.96
+
+
+def add_electric_pulse(buf_l, buf_r, start_s: float, amp: float = 0.14):
+    i0 = int(start_s * SR)
+    n = int(0.42 * SR)
+    for k in range(n):
+        idx = i0 + k
+        if idx >= len(buf_l):
+            break
+        t = k / SR
+        env = math.exp(-t * 6.5)
+        val = (math.sin(2 * math.pi * 520 * t) + 0.5 * math.sin(2 * math.pi * 1040 * t)) * env * amp
+        buf_l[idx] += val
+        buf_r[idx] += val
+
+
 def build_audio_track(spec_path: Path, out_wav: Path):
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     dur = float(spec["video"]["duration"])
@@ -169,6 +199,10 @@ def build_audio_track(spec_path: Path, out_wav: Path):
             add_chime(buf_l, buf_r, t, float(sfx.get("pitch", 660.0)), amp)
         elif kind == "water":
             add_water_trickle(buf_l, buf_r, t, d, amp, seed=idx + 40)
+        elif kind == "turbine":
+            add_turbine_hum(buf_l, buf_r, t, d, amp)
+        elif kind == "electric":
+            add_electric_pulse(buf_l, buf_r, t, amp)
 
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     pcm = array.array("h")

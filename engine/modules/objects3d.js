@@ -396,6 +396,337 @@ function makeSoilMound(opts = {}) {
   return mesh;
 }
 
+function makeDamWall(opts = {}) {
+  const g = new THREE.Group();
+  const concreteTex = createConcreteTexture(2, 2);
+  const concreteMat = new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.85 });
+  const concreteInnerMat = new THREE.MeshStandardMaterial({ color: '#7e868e', map: concreteTex, roughness: 0.9 });
+  const crestMat = new THREE.MeshStandardMaterial({ color: '#61676d', roughness: 0.92 });
+
+  // Classic gravity dam trapezoid cross-section (thick bottom, narrow crest!)
+  const shape = new THREE.Shape();
+  shape.moveTo(-1.15, 0);     // upstream toe (left)
+  shape.lineTo(1.55, 0);      // downstream toe (right)
+  shape.lineTo(1.22, 0.72);   // powerhouse shelf notch
+  shape.lineTo(0.15, 3.85);   // downstream crest
+  shape.lineTo(-0.92, 3.85);  // upstream crest
+  shape.lineTo(-1.15, 0);
+
+  // Back solid section of dam wall (depth 2.9m, behind the cutaway plane so penstock/turbine sit cleanly recessed!)
+  const backGeo = new THREE.ExtrudeGeometry(shape, { depth: 2.9, bevelEnabled: false });
+  const backWall = new THREE.Mesh(backGeo, concreteMat);
+  backWall.position.set(0, -1.35, -2.55);
+  backWall.castShadow = true;
+  backWall.receiveShadow = true;
+  g.add(backWall);
+
+  // Front cutaway wall frame rim (shows thick concrete slice)
+  const frontLipGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.25, bevelEnabled: false });
+  const frontWall = new THREE.Mesh(frontLipGeo, concreteInnerMat);
+  frontWall.position.set(0, -1.35, 0.35);
+  frontWall.receiveShadow = true;
+  g.add(frontWall);
+
+  // Roadway crest deck on top of dam
+  const crest = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.14, 4.4), crestMat);
+  crest.position.set(-0.38, 2.57, -0.35);
+  crest.castShadow = true;
+  crest.receiveShadow = true;
+  g.add(crest);
+
+  // Guardrails on crest
+  const railMat = new THREE.MeshStandardMaterial({ color: '#d9dde2', roughness: 0.55 });
+  const railL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 4.3), railMat);
+  railL.position.set(-0.92, 2.74, -0.35);
+  const railR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 4.3), railMat);
+  railR.position.set(0.14, 2.74, -0.35);
+  g.add(railL, railR);
+
+  // Technical label badge mounted on downstream dam face
+  const badge = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.35, 0.44),
+    new THREE.MeshBasicMaterial({ map: createBadgeTexture('BENDUNGAN', '#1b4e8a', '#ffffff') })
+  );
+  badge.position.set(-0.2, 1.55, 0.62);
+  g.add(badge);
+
+  // Dark turbine chamber alcove recessed cleanly behind cutaway
+  const alcove = new THREE.Mesh(
+    new THREE.BoxGeometry(1.35, 1.38, 0.9),
+    new THREE.MeshStandardMaterial({ color: '#3b424a', roughness: 0.95 })
+  );
+  alcove.position.set(0.92, -0.64, 0.32);
+  g.add(alcove);
+
+  // Small powerhouse concrete roof slab framing generator room cleanly above cap
+  const phRoof = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.16, 1.38), concreteMat);
+  phRoof.position.set(0.95, 1.04, 0.72);
+  phRoof.castShadow = true;
+  g.add(phRoof);
+
+  return g;
+}
+
+function makeWaterBlock(opts = {}) {
+  const g = new THREE.Group();
+  const w = opts.width ?? 8.5;
+  const h = opts.height ?? 3.3;
+  const d = opts.depth ?? 4.1;
+  const color = opts.color || '#2f9ae0';
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    emissive: '#0c4a75',
+    emissiveIntensity: 0.22,
+    roughness: 0.18,
+    metalness: 0.08,
+    transparent: true,
+    opacity: opts.opacity ?? 0.80,
+  });
+  // Bottom-anchored at y=0 so `fill` scale.y rises smoothly from floor!
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  body.position.set(0, h / 2, 0);
+  g.add(body);
+
+  // Crisp bright surface foam lip
+  const foam = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 0.08, d + 0.02),
+    new THREE.MeshBasicMaterial({ color: '#d7f1ff', transparent: true, opacity: 0.75 })
+  );
+  foam.position.set(0, h - 0.04, 0);
+  g.add(foam);
+  return g;
+}
+
+function makeSpillwayGate(opts = {}) {
+  const g = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({ color: '#4c5966', metalness: 0.55, roughness: 0.35 });
+  const stripeMat = new THREE.MeshStandardMaterial({ color: '#f2b705', roughness: 0.45 });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 1.55), steelMat);
+  plate.castShadow = true;
+  g.add(plate);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 1.58), stripeMat);
+  bar.position.y = 0.25;
+  g.add(bar);
+  return g;
+}
+
+function makeSpillwayWater() {
+  const g = new THREE.Group();
+  const pts = [
+    new THREE.Vector3(-0.78, 2.28, -0.45),
+    new THREE.Vector3(0.05, 2.22, -0.45),
+    new THREE.Vector3(0.65, 1.25, -0.45),
+    new THREE.Vector3(1.25, 0.05, -0.45),
+    new THREE.Vector3(1.95, -0.42, -0.45),
+  ];
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 24, 0.26, 8, false),
+    new THREE.MeshStandardMaterial({
+      color: '#bfeaff',
+      emissive: '#3fa9e6',
+      emissiveIntensity: 0.35,
+      roughness: 0.18,
+      transparent: true,
+      opacity: 0.85,
+    })
+  );
+  tube.scale.set(1, 1, 1.6);
+  g.add(tube);
+  return g;
+}
+
+function makePenstockPipe() {
+  const g = new THREE.Group();
+  const pts = [
+    new THREE.Vector3(-1.12, 0.82, 0.85),
+    new THREE.Vector3(-0.45, 0.56, 0.85),
+    new THREE.Vector3(0.35, -0.35, 0.85),
+    new THREE.Vector3(0.78, -0.78, 0.85),
+  ];
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const outerMat = new THREE.MeshStandardMaterial({
+    color: '#3f5366',
+    metalness: 0.55,
+    roughness: 0.35,
+    transparent: true,
+    opacity: 0.62, // Cutaway semi-transparent casing so rushing water droplets inside are crystal clear!
+  });
+  const pipe = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.22, 14, false), outerMat);
+  g.add(pipe);
+
+  // Dark steel flange rings along penstock
+  const ringMat = new THREE.MeshStandardMaterial({ color: '#24313d', metalness: 0.65, roughness: 0.35 });
+  [0.12, 0.5, 0.84].forEach((u) => {
+    const p = curve.getPointAt(u);
+    const t = curve.getTangentAt(u);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 8, 16), ringMat);
+    ring.position.copy(p);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), t);
+    g.add(ring);
+  });
+  return g;
+}
+
+function makeTurbineWheel() {
+  const g = new THREE.Group();
+  const hubMat = new THREE.MeshStandardMaterial({ color: '#e6b83c', metalness: 0.72, roughness: 0.28 });
+  const bladeMat = new THREE.MeshStandardMaterial({ color: '#6ec6f5', metalness: 0.55, roughness: 0.3 });
+
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.28, 14), hubMat);
+  hub.rotation.x = Math.PI / 2;
+  g.add(hub);
+
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.045, 8, 22), hubMat);
+  g.add(rim);
+
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.30, 0.22), bladeMat);
+    blade.position.set(Math.cos(ang) * 0.24, Math.sin(ang) * 0.24, 0);
+    blade.rotation.z = ang + 0.45;
+    g.add(blade);
+  }
+  return g;
+}
+
+function makeGeneratorUnit() {
+  const g = new THREE.Group();
+  const shaftMat = new THREE.MeshStandardMaterial({ color: '#cfd6dc', metalness: 0.75, roughness: 0.25 });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.05, 12), shaftMat);
+  shaft.position.set(0, -0.52, 0);
+  g.add(shaft);
+
+  const housingMat = new THREE.MeshStandardMaterial({
+    color: '#2563a6',
+    emissive: '#f59e0b',
+    emissiveIntensity: 0.0,
+    metalness: 0.45,
+    roughness: 0.35,
+  });
+  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.58, 16), housingMat);
+  housing.position.set(0, 0.25, 0);
+  housing.castShadow = true;
+  housing.userData.isGlowTarget = true;
+  g.add(housing);
+
+  const cap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.34, 0.14, 16),
+    new THREE.MeshStandardMaterial({ color: '#f5c242', metalness: 0.65, roughness: 0.3 })
+  );
+  cap.position.set(0, 0.60, 0);
+  g.add(cap);
+
+  return g;
+}
+
+function makePylon() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: '#5b6670', metalness: 0.55, roughness: 0.45 });
+  const legOffsets = [
+    [-0.36, -0.36],
+    [0.36, -0.36],
+    [-0.36, 0.36],
+    [0.36, 0.36],
+  ];
+  legOffsets.forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 2.75, 6), mat);
+    leg.position.set(lx * 0.55, 1.37, lz * 0.55);
+    leg.rotation.z = lx > 0 ? 0.12 : -0.12;
+    leg.rotation.x = lz > 0 ? -0.12 : 0.12;
+    leg.castShadow = true;
+    g.add(leg);
+  });
+
+  const arm1 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.08), mat);
+  arm1.position.set(0, 2.15, 0);
+  const arm2 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.07, 0.07), mat);
+  arm2.position.set(0, 2.55, 0);
+  const top = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.38, 4), mat);
+  top.position.set(0, 2.86, 0);
+  g.add(arm1, arm2, top);
+  return g;
+}
+
+function makePowerLines(opts = {}) {
+  const g = new THREE.Group();
+  const wireMat = new THREE.MeshBasicMaterial({ color: '#2b3238' });
+  const spans = opts.spans || [
+    [[-1.95, 0.72, 0.85], [0.0, 2.15, -0.55]],
+    [[0.0, 2.15, -0.55], [1.75, 1.55, -0.95]],
+  ];
+  spans.forEach(([a, b]) => {
+    const va = new THREE.Vector3(...a);
+    const vb = new THREE.Vector3(...b);
+    const mid = va.clone().lerp(vb, 0.5);
+    mid.y -= 0.28;
+    const curve = new THREE.QuadraticBezierCurve3(va, mid, vb);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.028, 6, false), wireMat);
+    g.add(tube);
+  });
+  return g;
+}
+
+function makeVillageHouse() {
+  const g = new THREE.Group();
+  const wallMat = new THREE.MeshStandardMaterial({ map: createPlasterTexture(), roughness: 0.92 });
+  const roofMat = new THREE.MeshStandardMaterial({ map: createRoofTileTexture(2, 2), roughness: 0.78 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.35, 1.5), wallMat);
+  body.position.y = 0.675;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  g.add(body);
+
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.92, 4), roofMat);
+  roof.rotation.y = Math.PI / 4;
+  roof.position.y = 1.81;
+  roof.castShadow = true;
+  g.add(roof);
+
+  // Windows that light up warm yellow when electricity arrives!
+  const winMat = new THREE.MeshStandardMaterial({
+    color: '#6e8ea8',
+    emissive: '#ffcf40',
+    emissiveIntensity: 0.0,
+    roughness: 0.2,
+  });
+  const winL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.06), winMat);
+  winL.position.set(-0.36, 0.82, 0.76);
+  winL.userData.isGlowTarget = true;
+  const winR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.06), winMat);
+  winR.position.set(0.36, 0.82, 0.76);
+  winR.userData.isGlowTarget = true;
+
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.62, 0.06),
+    new THREE.MeshStandardMaterial({ color: '#6b4326', roughness: 0.85 })
+  );
+  door.position.set(0, 0.31, 0.76);
+  g.add(winL, winR, door);
+  return g;
+}
+
+function makePressureArrows() {
+  const g = new THREE.Group();
+  // Larger arrows near bottom, smaller near top illustrating hydrostatic pressure P = ρgh!
+  const configs = [
+    { y: 1.55, len: 0.48, color: '#ffdd66' },
+    { y: 0.55, len: 0.85, color: '#ffaa33' },
+    { y: -0.45, len: 1.25, color: '#ff5238' },
+  ];
+  configs.forEach((c) => {
+    const mat = new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: 0.92 });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, c.len, 8), mat);
+    shaft.rotation.z = -Math.PI / 2;
+    shaft.position.set(-c.len / 2 - 0.16, c.y, 0);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 10), mat);
+    head.rotation.z = -Math.PI / 2;
+    head.position.set(-0.08, c.y, 0);
+    g.add(shaft, head);
+  });
+  return g;
+}
+
 const BUILDERS = {
   house_wc: makeHouseWC,
   septic_tank: makeSepticTank,
@@ -404,6 +735,17 @@ const BUILDERS = {
   signpost: makeSignpost,
   well: makeWell,
   soil_mound: makeSoilMound,
+  dam_wall: makeDamWall,
+  water_block: makeWaterBlock,
+  spillway_gate: makeSpillwayGate,
+  spillway_water: makeSpillwayWater,
+  penstock_pipe: makePenstockPipe,
+  turbine_wheel: makeTurbineWheel,
+  generator_unit: makeGeneratorUnit,
+  pylon: makePylon,
+  power_lines: makePowerLines,
+  village_house: makeVillageHouse,
+  pressure_arrows: makePressureArrows,
 };
 
 export function buildObjects(scene, objectsSpec, registry) {

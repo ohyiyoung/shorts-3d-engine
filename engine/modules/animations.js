@@ -21,8 +21,13 @@ export function buildAnimations(spec, registry, cameraRig, vfx) {
   // Camera keyframes
   cameraRig.attachKeyframes(tl);
 
+  const fadeInitTargets = new Set();
+  const fillInitTargets = new Set();
+  // Sort animations chronologically so earliest action wins t=0 initial state
+  const sortedAnims = [...spec.animations].sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
+
   // Declarative JSON animations
-  for (const a of spec.animations) {
+  for (const a of sortedAnims) {
     const obj = registry[a.target];
     if (!obj) {
       console.warn(`[animations] Target not found in registry: ${a.target}`);
@@ -66,15 +71,22 @@ export function buildAnimations(spec, registry, cameraRig, vfx) {
         break;
       }
       case 'fade': {
-        const state = { v: a.from ?? 0 };
-        tl.set(obj, { visible: (a.from ?? 0) > 0.005 }, 0);
-        tl.call(() => setObjectOpacity(obj, state.v), [], 0);
-        tl.to(
+        const fromV = a.from ?? 0;
+        const toV = a.to ?? 1;
+        const state = { v: fromV };
+        if (!fadeInitTargets.has(a.target)) {
+          fadeInitTargets.add(a.target);
+          tl.set(obj, { visible: fromV > 0.005 }, 0);
+          setObjectOpacity(obj, fromV);
+        }
+        tl.fromTo(
           state,
+          { v: fromV },
           {
-            v: a.to ?? 1,
+            v: toV,
             duration: dur,
             ease,
+            immediateRender: false,
             onUpdate: () => {
               obj.visible = state.v > 0.005;
               setObjectOpacity(obj, state.v);
@@ -140,8 +152,16 @@ export function buildAnimations(spec, registry, cameraRig, vfx) {
       case 'fill': {
         const fromY = a.from ?? 0.001;
         const toY = a.to ?? 1.0;
-        tl.set(obj.scale, { y: fromY }, 0);
-        tl.to(obj.scale, { y: toY, duration: dur, ease }, start);
+        if (!fillInitTargets.has(a.target)) {
+          fillInitTargets.add(a.target);
+          tl.set(obj.scale, { y: fromY }, 0);
+        }
+        tl.fromTo(
+          obj.scale,
+          { y: fromY },
+          { y: toY, duration: dur, ease, immediateRender: false },
+          start
+        );
         break;
       }
       case 'outline_pulse': {
@@ -165,6 +185,38 @@ export function buildAnimations(spec, registry, cameraRig, vfx) {
             onUpdate: () => setObjectOpacity(obj, state.v),
           },
           start + dur * 0.55
+        );
+        break;
+      }
+      case 'spin': {
+        const axis = a.axis || 'z';
+        const turns = a.turns ?? 10;
+        tl.to(
+          obj.rotation,
+          { [axis]: (obj.rotation[axis] || 0) - Math.PI * 2 * turns, duration: dur, ease: a.ease || 'power1.in' },
+          start
+        );
+        break;
+      }
+      case 'glow_on': {
+        const state = { v: a.from ?? 0 };
+        const applyGlow = (val) => {
+          obj.traverse((child) => {
+            if (child.isMesh && child.userData?.isGlowTarget && child.material) {
+              child.material.emissiveIntensity = val;
+            }
+          });
+        };
+        applyGlow(state.v);
+        tl.to(
+          state,
+          {
+            v: a.to ?? 2.2,
+            duration: dur,
+            ease: a.ease || 'power2.out',
+            onUpdate: () => applyGlow(state.v),
+          },
+          start
         );
         break;
       }

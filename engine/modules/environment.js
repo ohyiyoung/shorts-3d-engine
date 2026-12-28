@@ -117,7 +117,162 @@ export function makeLowPolyTree(scale = 1.0, seed = 1) {
   return g;
 }
 
+function makeHill(radius = 6, height = 5, color = '#5e8842', seed = 1) {
+  const geo = new THREE.ConeGeometry(radius, height, 7, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    if (y < height / 2 - 0.1) {
+      const n = Math.sin(x * 0.7 + seed) * Math.cos(z * 0.6 + seed * 1.3) * 0.45;
+      pos.setX(i, x + n);
+      pos.setZ(i, z + n * 0.8);
+    }
+  }
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.92,
+    flatShading: true,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  mesh.castShadow = true;
+  return mesh;
+}
+
+function buildValleyCutawayEnvironment(scene, cfg, registry) {
+  const envGroup = new THREE.Group();
+  envGroup.name = 'valley_environment';
+
+  envGroup.add(makeSkyDome());
+
+  // Clouds
+  const cloudsGroup = new THREE.Group();
+  cloudsGroup.name = 'clouds';
+  const defaultClouds = [
+    { pos: [-7.0, 10.5, -24], scale: 1.55 },
+    { pos: [1.5, 11.8, -28], scale: 1.85 },
+    { pos: [8.8, 9.8, -22], scale: 1.35 },
+    { pos: [-2.2, 8.6, -31], scale: 1.6 },
+  ];
+  (cfg.clouds?.length ? cfg.clouds : defaultClouds).forEach((c, idx) => {
+    const cloud = makeCloud(c.scale ?? 1.4);
+    cloud.position.set(c.pos[0], c.pos[1], c.pos[2]);
+    cloud.userData.baseX = c.pos[0];
+    cloud.userData.speed = 0.13 + (idx % 3) * 0.04;
+    cloudsGroup.add(cloud);
+  });
+  envGroup.add(cloudsGroup);
+  registry.clouds = cloudsGroup;
+
+  const frontZ = cfg.frontZ ?? 1.85;
+  const rockTex = createSubsoilOnlyTexture(5, 1);
+  const clayTex = createClayLayerTexture(false, 4, 1);
+  const grassTex = createGrassTexture(8, 8);
+
+  const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.98 });
+  const clayMat = new THREE.MeshStandardMaterial({ map: clayTex, roughness: 0.97 });
+  const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 });
+  const bedrockMat = new THREE.MeshStandardMaterial({ color: '#5b5e63', roughness: 0.95, flatShading: true });
+
+  // Deep front bedrock cutaway slab (y from -9.5 to -1.35) so bottom of 9:16 is crisp dark earth/rock
+  const baseSlab = new THREE.Mesh(new THREE.BoxGeometry(46, 8.2, 18), rockMat);
+  baseSlab.position.set(0, -1.35 - 4.1, frontZ - 9.0);
+  baseSlab.receiveShadow = true;
+  envGroup.add(baseSlab);
+
+  // Subtle gray bedrock band immediately under dam foundation (y from -2.1 to -1.35)
+  const bedrockBand = new THREE.Mesh(new THREE.BoxGeometry(36, 0.78, 12), bedrockMat);
+  bedrockBand.position.set(0, -1.74, frontZ - 6.0);
+  bedrockBand.receiveShadow = true;
+  envGroup.add(bedrockBand);
+
+  // Left valley earth bank behind reservoir (far left, sloping up)
+  const leftBank = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 16), clayMat);
+  leftBank.position.set(-14.5, 0.75, frontZ - 8.0);
+  leftBank.receiveShadow = true;
+  envGroup.add(leftBank);
+  const leftGrass = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.32, 16.2), grassMat);
+  leftGrass.position.set(-14.5, 2.95, frontZ - 8.0);
+  leftGrass.receiveShadow = true;
+  envGroup.add(leftGrass);
+
+  // Downstream right riverside embankment (supports transmission pylon & village house!)
+  const rightBank = new THREE.Mesh(new THREE.BoxGeometry(16, 1.38, 14), clayMat);
+  rightBank.position.set(10.0, -0.66, frontZ - 7.8);
+  rightBank.receiveShadow = true;
+  envGroup.add(rightBank);
+  const rightGrass = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.28, 14.2), grassMat);
+  rightGrass.position.set(10.0, 0.14, frontZ - 7.8);
+  rightGrass.receiveShadow = true;
+  envGroup.add(rightGrass);
+
+  // Back valley green ground plane behind dam & hills
+  const valleyFloor = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), grassMat);
+  valleyFloor.rotation.x = -Math.PI / 2;
+  valleyFloor.position.set(0, 0.02, -26);
+  valleyFloor.receiveShadow = true;
+  envGroup.add(valleyFloor);
+
+  // Rocky back valley slope right behind the reservoir
+  const backSlope = new THREE.Mesh(new THREE.BoxGeometry(36, 4.6, 4.0), bedrockMat);
+  backSlope.position.set(-2.5, 0.9, -6.2);
+  backSlope.receiveShadow = true;
+  envGroup.add(backSlope);
+
+  // Layered low-poly mountain hills framing the vertical sky cleanly
+  const hills = [
+    [-8.5, 2.2, -13.0, 7.2, 7.4, '#4e7738', 1],
+    [-2.5, 2.5, -16.5, 8.8, 9.2, '#5a8440', 2],
+    [4.2, 2.1, -14.8, 7.8, 7.6, '#486f34', 3],
+    [10.2, 1.8, -13.2, 6.8, 6.8, '#58823f', 4],
+    [-12.5, 3.0, -9.5, 5.6, 6.2, '#628d45', 5],
+  ];
+  hills.forEach(([x, y, z, r, h, col, s]) => {
+    const hill = makeHill(r, h, col, s);
+    hill.position.set(x, y, z);
+    envGroup.add(hill);
+  });
+
+  // Low-poly trees along right village bank & distant ridges
+  const trees = [
+    { pos: [5.6, 0.28, -2.5], scale: 0.9, seed: 2 },
+    { pos: [6.8, 0.28, -4.1], scale: 1.05, seed: 4 },
+    { pos: [2.1, 0.28, -4.2], scale: 0.85, seed: 6 },
+    { pos: [-5.8, 2.8, -5.0], scale: 1.0, seed: 3 },
+    { pos: [-7.2, 2.8, -6.4], scale: 1.15, seed: 5 },
+    { pos: [4.2, 0.28, -5.2], scale: 0.95, seed: 7 },
+  ];
+  trees.forEach((t) => {
+    const tree = makeLowPolyTree(t.scale, t.seed);
+    tree.position.set(t.pos[0], t.pos[1], t.pos[2]);
+    envGroup.add(tree);
+  });
+
+  // Optional subtle cutaway cover (hidden cleanly by default for open natural valley establish)
+  const coverMat = new THREE.MeshStandardMaterial({
+    map: createClayLayerTexture(false, 2, 1),
+    roughness: 0.96,
+    transparent: true,
+    opacity: 0,
+  });
+  const valleyCover = new THREE.Mesh(new THREE.BoxGeometry(5.8, 4.3, 0.35), coverMat);
+  valleyCover.name = 'valley_cover_front';
+  valleyCover.position.set(0.15, 0.78, frontZ + 0.02);
+  valleyCover.visible = false;
+  envGroup.add(valleyCover);
+  registry.valley_cover_front = valleyCover;
+
+  scene.add(envGroup);
+  return envGroup;
+}
+
 export function buildEnvironment(scene, cfg, registry) {
+  if (cfg.type === 'valley_cutaway') {
+    return buildValleyCutawayEnvironment(scene, cfg, registry);
+  }
   const envGroup = new THREE.Group();
   envGroup.name = 'environment';
 
