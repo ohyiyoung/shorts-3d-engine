@@ -24,27 +24,38 @@ shorts-3d-engine/
 └── scenes/                 # Scene JSON (tidak perlu ubah kode engine untuk video baru!)
 ```
 
-## Cara Pakai
+## Cara Pakai Cepat (One-Command Pipeline)
+
+```bash
+# Produksi otomatis penuh: build -> TTS Bahasa Indonesia -> SFX -> mix/ducking -> subtitle ASS -> render 3D -> encode MP4 -> validasi
+python3 produce.py --scene scenes/septic_tank_full_60s.json --workers 4 --publish-tag v1.0.0-septic
+```
+
+## Tahap Manual / Debug
 
 ```bash
 # 1. Build bundle Three.js + GSAP
 npm run build
 
-# 2. Generate audio track (48 kHz stereo) & subtitle ASS safe-zone
-python3 audio/sfx.py --scene scenes/prototype_septic_10s.json --out output/proto/audio.wav
-python3 audio/subtitle.py --scene scenes/prototype_septic_10s.json --out output/proto/subs.ass
+# 2. Generate voice-over Bahasa Indonesia (edge-tts) + auto-synced subtitle JSON
+python3 audio/narration.py --scene scenes/septic_tank_full_60s.json --out-wav output/full/vo.wav --out-subs output/full/synced_cues.json --work-dir output/full/tts
 
-# 3. Render frame paralel (resume-safe)
-python3 render/render.py --scene scenes/prototype_septic_10s.json --out-dir output/proto/frames --workers 3 --format jpg
+# 3. Generate SFX (48 kHz stereo), mix dgn sidechain ducking, dan subtitle ASS safe-zone
+python3 audio/sfx.py --scene scenes/septic_tank_full_60s.json --out output/full/sfx.wav
+python3 audio/mix.py --scene scenes/septic_tank_full_60s.json --vo output/full/vo.wav --sfx output/full/sfx.wav --out output/full/master.wav
+python3 audio/subtitle.py --scene scenes/septic_tank_full_60s.json --cues-json output/full/synced_cues.json --out output/full/subs.ass
 
-# 4. Encode YouTube Shorts MP4 (1080x1920, 30 FPS, H.264 + AAC 48 kHz)
-python3 render/encode.py --scene scenes/prototype_septic_10s.json --frames output/proto/frames --audio output/proto/audio.wav --ass output/proto/subs.ass --out output/proto/prototype_septic_10s.mp4
+# 4. Render frame paralel (checkpoint/resume-safe)
+python3 render/render.py --scene scenes/septic_tank_full_60s.json --out-dir output/full/frames --workers 4 --format jpg
 
-# 5. Validasi metadata & contact sheet visual
-python3 render/validate.py --video output/proto/prototype_septic_10s.mp4 --sheet output/proto/contact_sheet.png --expected-duration 10.0
+# 5. Encode YouTube Shorts MP4 (1080x1920, 30 FPS, H.264 + AAC 48 kHz + faststart)
+python3 render/encode.py --scene scenes/septic_tank_full_60s.json --frames output/full/frames --audio output/full/master.wav --ass output/full/subs.ass --out output/full/septic_tank_full_60s.mp4
 
-# 6. Upload ke GitHub Releases untuk link download permanen iPhone
-python3 render/publish.py --video output/proto/prototype_septic_10s.mp4 --tag v0.1.0-prototype
+# 6. Validasi metadata & contact sheet visual
+python3 render/validate.py --video output/full/septic_tank_full_60s.mp4 --sheet output/full/contact_sheet.png --expected-duration 60.0
+
+# 7. Upload ke GitHub Releases untuk link download permanen iPhone
+python3 render/publish.py --video output/full/septic_tank_full_60s.mp4 --tag v1.0.0-septic
 ```
 
 ## Menambah Video Baru Tanpa Mengubah Kode Engine

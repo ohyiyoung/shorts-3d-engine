@@ -13,9 +13,12 @@ def fmt_time(sec: float) -> str:
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
-def generate_ass(spec_path: Path, out_ass: Path) -> bool:
-    spec = json.loads(spec_path.read_text(encoding="utf-8"))
-    subs = spec.get("subtitles", [])
+def generate_ass(spec_path: Path, out_ass: Path, cues_json: Path | None = None) -> bool:
+    if cues_json and cues_json.exists():
+        subs = json.loads(cues_json.read_text(encoding="utf-8"))
+    else:
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        subs = spec.get("subtitles", [])
     if not subs:
         return False
 
@@ -54,8 +57,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--scene", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--cues-json", default="")
     args = parser.parse_args()
-    generate_ass(Path(args.scene), Path(args.out))
+    generate_ass(
+        Path(args.scene),
+        Path(args.out),
+        Path(args.cues_json) if args.cues_json else None,
+    )
 
 
 if __name__ == "__main__":

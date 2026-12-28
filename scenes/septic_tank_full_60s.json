@@ -1,0 +1,206 @@
+{
+  "id": "septic_tank_full_60s",
+  "title": "Cara Kerja Septic Tank 2 Ruang & Jarak Aman Sumur (60 Detik)",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 60.0,
+    "background": "#73b3ea"
+  },
+  "lighting": {
+    "preset": "daylight",
+    "sunPosition": [9, 16, 12],
+    "sunIntensity": 2.35,
+    "ambientIntensity": 0.58,
+    "hemiIntensity": 0.80,
+    "shadowMapSize": 1536,
+    "fogColor": "#c6e2f8",
+    "fogNear": 28,
+    "fogFar": 88
+  },
+  "environment": {
+    "type": "outdoor_cutaway",
+    "soilWidth": 30,
+    "soilHeight": 5.6,
+    "pit": {
+      "width": 4.1,
+      "height": 2.75,
+      "depth": 2.2,
+      "frontZ": 2.2
+    },
+    "roadZ": -7.8
+  },
+  "objects": [
+    {
+      "id": "house_wc",
+      "type": "house_wc",
+      "position": [-3.05, 0.0, -0.65],
+      "rotation": [0, 0.16, 0],
+      "scale": 0.94
+    },
+    {
+      "id": "sign_septic",
+      "type": "signpost",
+      "position": [0.55, 0.0, -2.45],
+      "rotation": [0, -0.06, 0],
+      "scale": 0.78,
+      "props": {
+        "title": "SEPTIC TANK",
+        "subtitle": "2 RUANG • KEDAP"
+      }
+    },
+    {
+      "id": "well_bg",
+      "type": "well",
+      "position": [3.55, 0.0, -2.65],
+      "scale": 0.98
+    },
+    {
+      "id": "soil_mound_1",
+      "type": "soil_mound",
+      "position": [-2.35, 0.06, -1.75],
+      "props": { "radius": 0.64 }
+    },
+    {
+      "id": "septic_tank",
+      "type": "septic_tank",
+      "position": [0.0, -1.76, 0.90],
+      "visible": false,
+      "props": {
+        "width": 3.15,
+        "height": 1.98,
+        "depth": 1.72,
+        "wallThickness": 0.22,
+        "baffleId": "septic_baffle",
+        "waterLeftId": "water_left",
+        "waterRightId": "water_right"
+      }
+    },
+    {
+      "id": "inlet_pipe",
+      "type": "pipe_segment",
+      "position": [-2.85, -1.14, 0.90],
+      "visible": false,
+      "props": { "length": 1.55, "radius": 0.11, "anchor": "left", "color": "#d8dfe4" }
+    },
+    {
+      "id": "inlet_tee",
+      "type": "pipe_tee",
+      "position": [-1.22, -1.14, 0.90],
+      "visible": false,
+      "props": { "radius": 0.11, "drop": 0.56, "direction": "left", "color": "#d8dfe4" }
+    },
+    {
+      "id": "outlet_pipe",
+      "type": "pipe_segment",
+      "position": [1.30, -1.26, 0.90],
+      "visible": false,
+      "props": { "length": 1.65, "radius": 0.11, "anchor": "left", "color": "#d8dfe4" }
+    },
+    {
+      "id": "outlet_tee",
+      "type": "pipe_tee",
+      "position": [1.22, -1.26, 0.90],
+      "visible": false,
+      "props": { "radius": 0.11, "drop": 0.52, "direction": "right", "color": "#d8dfe4" }
+    }
+  ],
+  "characters": [
+    {
+      "id": "worker_1",
+      "position": [-1.35, 0.0, -0.78],
+      "rotation": [0, 0.52, 0],
+      "props": { "shirtColor": "#5b93c9", "pantsColor": "#8c7f6d", "hatColor": "#e3b247", "hasShovel": true, "scale": 0.92 }
+    }
+  ],
+  "camera": {
+    "fov": 46,
+    "initialPosition": [0.45, 2.55, 14.9],
+    "initialTarget": [-0.55, -0.42, 0.0],
+    "keyframes": [
+      { "t": 0.0, "position": [0.45, 2.55, 14.9], "target": [-0.55, -0.42, 0.0], "ease": "power2.inOut" },
+      { "t": 8.0, "position": [0.25, 1.80, 12.6], "target": [-0.20, -0.65, 0.2], "ease": "power2.inOut" },
+      { "t": 15.0, "position": [0.10, -0.10, 9.65], "target": [0.0, -1.42, 0.55], "ease": "power2.inOut" },
+      { "t": 23.0, "position": [-0.55, -0.30, 8.95], "target": [-0.25, -1.48, 0.72], "ease": "power1.inOut" },
+      { "t": 31.0, "position": [0.45, -0.25, 9.05], "target": [0.20, -1.45, 0.68], "ease": "power1.inOut" },
+      { "t": 40.0, "position": [0.0, -0.15, 9.45], "target": [0.0, -1.42, 0.62], "ease": "power2.inOut" },
+      { "t": 48.0, "position": [2.95, 1.95, 13.8], "target": [1.55, -0.45, -0.8], "ease": "power2.inOut" },
+      { "t": 55.0, "position": [1.45, 2.35, 15.4], "target": [0.15, -0.55, -0.2], "ease": "power2.inOut" },
+      { "t": 60.0, "position": [0.55, 1.95, 14.4], "target": [-0.35, -0.65, 0.1], "ease": "power2.inOut" }
+    ]
+  },
+  "animations": [
+    { "target": "excavation_outline", "action": "outline_pulse", "t": 6.5, "duration": 2.2 },
+    { "target": "grass_cover_top", "action": "cutaway_open", "t": 8.4, "duration": 1.6, "direction": [0, 1.35, -0.4], "ease": "power2.inOut" },
+    { "target": "soil_cover_front", "action": "cutaway_open", "t": 8.6, "duration": 2.0, "direction": [0, -3.5, 0.0], "ease": "power2.inOut" },
+    { "target": "soil_pit_fill", "action": "cutaway_open", "t": 8.8, "duration": 1.9, "direction": [0, -3.3, 0.0], "ease": "power2.inOut" },
+    { "target": "septic_tank", "action": "reveal", "t": 14.2, "duration": 1.2, "offset": [0, -2.2, 0], "ease": "power3.out" },
+    { "target": "septic_baffle", "action": "reveal", "t": 19.5, "duration": 0.95, "offset": [0, 2.05, 0], "ease": "back.out(1.2)" },
+    { "target": "inlet_pipe", "action": "reveal", "t": 25.0, "duration": 0.85, "offset": [-1.8, 0, 0], "ease": "power3.out" },
+    { "target": "inlet_tee", "action": "reveal", "t": 26.2, "duration": 0.55, "offset": [0, 1.0, 0], "ease": "back.out(1.4)" },
+    { "target": "outlet_pipe", "action": "reveal", "t": 29.5, "duration": 0.85, "offset": [1.8, 0, 0], "ease": "power3.out" },
+    { "target": "outlet_tee", "action": "reveal", "t": 30.7, "duration": 0.55, "offset": [0, 1.0, 0], "ease": "back.out(1.4)" },
+    { "target": "water_left", "action": "fill", "t": 33.0, "duration": 4.2, "from": 0.001, "to": 1.0, "ease": "power2.out" },
+    { "target": "water_right", "action": "fill", "t": 38.0, "duration": 4.5, "from": 0.001, "to": 1.0, "ease": "power2.out" }
+  ],
+  "vfx": [
+    { "type": "dust_burst", "t": 8.9, "duration": 2.2, "position": [0, -0.75, 1.75], "spread": [4.0, 1.15, 0.8], "count": 22, "color": "#c9a279" },
+    { "type": "highlight_ring", "t": 20.5, "duration": 1.2, "position": [0.28, -1.68, 1.78], "innerRadius": 0.34, "outerRadius": 0.48, "color": "#ffd166" },
+    { "type": "highlight_ring", "t": 26.8, "duration": 1.0, "position": [-1.22, -1.14, 1.25], "innerRadius": 0.22, "outerRadius": 0.34, "color": "#48cae4" },
+    { "type": "highlight_ring", "t": 31.2, "duration": 1.0, "position": [1.22, -1.26, 1.25], "innerRadius": 0.22, "outerRadius": 0.34, "color": "#48cae4" },
+    {
+      "type": "flow_stream",
+      "t": 34.0,
+      "count": 16,
+      "speed": 0.32,
+      "radius": 0.052,
+      "color": "#58c4f6",
+      "emissive": "#1e7fb8",
+      "points": [
+        [-2.05, -1.14, 0.98],
+        [-1.22, -1.14, 0.98],
+        [-1.22, -1.68, 0.98],
+        [-0.35, -1.78, 0.98],
+        [0.28, -1.72, 0.98],
+        [0.85, -1.68, 0.98],
+        [1.22, -1.65, 0.98],
+        [1.22, -1.26, 0.98],
+        [2.25, -1.26, 0.98]
+      ]
+    }
+  ],
+  "audio": {
+    "ambientBed": true,
+    "narration": {
+      "voice": "id-ID-ArdiNeural",
+      "rate": "+5%",
+      "segments": [
+        { "id": "s01", "start": 0.3, "text": "Kotoran WC di rumah tidak boleh langsung dibuang ke tanah, karena bisa mencemari air sumur." },
+        { "id": "s02", "start": 7.5, "text": "Pertama, kita gali lubang bawah tanah sesuai ukuran keluarga di rumah." },
+        { "id": "s03", "start": 13.8, "text": "Lalu bangun tangki beton kedap air agar limbah mentah tidak merembes ke tanah sekitar." },
+        { "id": "s04", "start": 19.6, "text": "Tambahkan sekat pemisah di dalam sehingga tangki terbagi menjadi dua ruang." },
+        { "id": "s05", "start": 25.0, "text": "Pasang pipa inlet dari WC lengkap dengan sambungan siku ke bawah." },
+        { "id": "s06", "start": 29.8, "text": "Lalu pasang pipa outlet di sisi seberang menuju bidang resapan." },
+        { "id": "s07", "start": 34.8, "text": "Di ruang pertama, padatan akan mengendap menjadi lumpur di dasar tangki." },
+        { "id": "s08", "start": 40.5, "text": "Cairan yang lebih jernih mengalir melewati celah sekat ke ruang kedua sebelum keluar." },
+        { "id": "s09", "start": 47.0, "text": "Pastikan jarak tangki ke sumur air bersih minimal sepuluh meter agar air minum tetap aman." },
+        { "id": "s10", "start": 53.5, "text": "Dengan septic tank yang benar, lingkungan rumah jadi lebih bersih dan sehat." }
+      ]
+    },
+    "sfx": [
+      { "type": "whoosh", "t": 0.1, "duration": 0.9, "gain": 0.08 },
+      { "type": "chime", "t": 6.6, "pitch": 587.3, "gain": 0.09 },
+      { "type": "excavate", "t": 8.6, "duration": 2.1, "gain": 0.22 },
+      { "type": "thud", "t": 15.2, "gain": 0.30 },
+      { "type": "chime", "t": 20.5, "pitch": 659.25, "gain": 0.10 },
+      { "type": "pipe_click", "t": 26.2, "pitch": 440.0, "gain": 0.20 },
+      { "type": "pipe_click", "t": 26.8, "pitch": 523.25, "gain": 0.18 },
+      { "type": "pipe_click", "t": 30.7, "pitch": 493.88, "gain": 0.20 },
+      { "type": "pipe_click", "t": 31.3, "pitch": 587.3, "gain": 0.18 },
+      { "type": "water", "t": 33.5, "duration": 10.5, "gain": 0.12 },
+      { "type": "whoosh", "t": 46.5, "duration": 1.1, "gain": 0.09 },
+      { "type": "chime", "t": 54.0, "pitch": 783.99, "gain": 0.09 }
+    ]
+  }
+}
