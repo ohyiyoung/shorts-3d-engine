@@ -1,0 +1,251 @@
+{
+  "id": "prototype_septic_10s",
+  "title": "Prototype 10 Detik — Instalasi Septic Tank Bawah Tanah",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 10.0,
+    "background": "#73b3ea"
+  },
+  "lighting": {
+    "preset": "daylight",
+    "sunPosition": [9, 16, 12],
+    "sunIntensity": 2.35,
+    "ambientIntensity": 0.58,
+    "hemiIntensity": 0.80,
+    "shadowMapSize": 2048,
+    "fogColor": "#c6e2f8",
+    "fogNear": 28,
+    "fogFar": 88
+  },
+  "environment": {
+    "type": "outdoor_cutaway",
+    "soilWidth": 30,
+    "soilHeight": 5.6,
+    "pit": {
+      "width": 4.1,
+      "height": 2.75,
+      "depth": 2.2,
+      "frontZ": 2.2
+    },
+    "roadZ": -7.8
+  },
+  "objects": [
+    {
+      "id": "house_wc",
+      "type": "house_wc",
+      "position": [-3.05, 0.0, -0.65],
+      "rotation": [0, 0.16, 0],
+      "scale": 0.94
+    },
+    {
+      "id": "sign_septic",
+      "type": "signpost",
+      "position": [0.55, 0.0, -2.45],
+      "rotation": [0, -0.06, 0],
+      "scale": 0.78,
+      "props": {
+        "title": "SEPTIC TANK",
+        "subtitle": "2 RUANG • KEDAP"
+      }
+    },
+    {
+      "id": "well_bg",
+      "type": "well",
+      "position": [4.35, 0.0, -3.9],
+      "scale": 0.92
+    },
+    {
+      "id": "soil_mound_1",
+      "type": "soil_mound",
+      "position": [-2.35, 0.06, -1.75],
+      "props": { "radius": 0.64 }
+    },
+    {
+      "id": "septic_tank",
+      "type": "septic_tank",
+      "position": [0.0, -1.76, 0.90],
+      "visible": false,
+      "props": {
+        "width": 3.15,
+        "height": 1.98,
+        "depth": 1.72,
+        "wallThickness": 0.22,
+        "baffleId": "septic_baffle",
+        "waterLeftId": "water_left",
+        "waterRightId": "water_right"
+      }
+    },
+    {
+      "id": "inlet_pipe",
+      "type": "pipe_segment",
+      "position": [-2.85, -1.14, 0.90],
+      "visible": false,
+      "props": {
+        "length": 1.55,
+        "radius": 0.11,
+        "anchor": "left",
+        "color": "#d8dfe4"
+      }
+    },
+    {
+      "id": "inlet_tee",
+      "type": "pipe_tee",
+      "position": [-1.22, -1.14, 0.90],
+      "visible": false,
+      "props": {
+        "radius": 0.11,
+        "drop": 0.56,
+        "direction": "left",
+        "color": "#d8dfe4"
+      }
+    },
+    {
+      "id": "outlet_pipe",
+      "type": "pipe_segment",
+      "position": [1.30, -1.26, 0.90],
+      "visible": false,
+      "props": {
+        "length": 1.65,
+        "radius": 0.11,
+        "anchor": "left",
+        "color": "#d8dfe4"
+      }
+    },
+    {
+      "id": "outlet_tee",
+      "type": "pipe_tee",
+      "position": [1.22, -1.26, 0.90],
+      "visible": false,
+      "props": {
+        "radius": 0.11,
+        "drop": 0.52,
+        "direction": "right",
+        "color": "#d8dfe4"
+      }
+    }
+  ],
+  "characters": [
+    {
+      "id": "worker_1",
+      "position": [-1.35, 0.0, -0.78],
+      "rotation": [0, 0.52, 0],
+      "props": {
+        "shirtColor": "#5b93c9",
+        "pantsColor": "#8c7f6d",
+        "hatColor": "#e3b247",
+        "hasShovel": true,
+        "scale": 0.92
+      }
+    }
+  ],
+  "camera": {
+    "fov": 46,
+    "initialPosition": [0.45, 2.55, 14.9],
+    "initialTarget": [-0.55, -0.42, 0.0],
+    "keyframes": [
+      { "t": 0.0, "position": [0.45, 2.55, 14.9], "target": [-0.55, -0.42, 0.0], "ease": "power2.inOut" },
+      { "t": 2.1, "position": [0.20, 1.55, 12.1], "target": [-0.15, -0.72, 0.25], "ease": "power2.inOut" },
+      { "t": 4.2, "position": [0.10, -0.10, 9.55], "target": [0.0, -1.42, 0.55], "ease": "power2.inOut" },
+      { "t": 6.2, "position": [-0.22, -0.32, 9.20], "target": [0.0, -1.48, 0.72], "ease": "power1.inOut" },
+      { "t": 8.0, "position": [0.18, -0.18, 9.65], "target": [0.0, -1.38, 0.65], "ease": "power2.inOut" },
+      { "t": 10.0, "position": [0.85, 1.85, 14.5], "target": [-0.40, -0.68, 0.12], "ease": "power2.inOut" }
+    ]
+  },
+  "animations": [
+    { "target": "excavation_outline", "action": "outline_pulse", "t": 1.15, "duration": 1.15 },
+    { "target": "grass_cover_top", "action": "cutaway_open", "t": 2.05, "duration": 1.10, "direction": [0, 1.25, -0.4], "ease": "power2.inOut" },
+    { "target": "soil_cover_front", "action": "cutaway_open", "t": 2.15, "duration": 1.25, "direction": [0, -3.5, 0.0], "ease": "power2.inOut" },
+    { "target": "soil_pit_fill", "action": "cutaway_open", "t": 2.20, "duration": 1.15, "direction": [0, -3.3, 0.0], "ease": "power2.inOut" },
+    { "target": "septic_tank", "action": "reveal", "t": 4.25, "duration": 0.95, "offset": [0, -2.2, 0], "ease": "power3.out" },
+    { "target": "septic_baffle", "action": "reveal", "t": 5.10, "duration": 0.72, "offset": [0, 2.05, 0], "ease": "back.out(1.2)" },
+    { "target": "inlet_pipe", "action": "reveal", "t": 6.00, "duration": 0.65, "offset": [-1.8, 0, 0], "ease": "power3.out" },
+    { "target": "inlet_tee", "action": "reveal", "t": 6.52, "duration": 0.48, "offset": [0, 1.0, 0], "ease": "back.out(1.4)" },
+    { "target": "outlet_pipe", "action": "reveal", "t": 6.72, "duration": 0.65, "offset": [1.8, 0, 0], "ease": "power3.out" },
+    { "target": "outlet_tee", "action": "reveal", "t": 7.22, "duration": 0.48, "offset": [0, 1.0, 0], "ease": "back.out(1.4)" },
+    { "target": "water_left", "action": "fill", "t": 7.05, "duration": 1.35, "from": 0.001, "to": 1.0, "ease": "power2.out" },
+    { "target": "water_right", "action": "fill", "t": 7.65, "duration": 1.45, "from": 0.001, "to": 1.0, "ease": "power2.out" }
+  ],
+  "vfx": [
+    {
+      "type": "dust_burst",
+      "t": 2.25,
+      "duration": 1.5,
+      "position": [0, -0.75, 1.75],
+      "spread": [3.9, 1.1, 0.75],
+      "count": 20,
+      "color": "#c9a279"
+    },
+    {
+      "type": "highlight_ring",
+      "t": 5.65,
+      "duration": 0.85,
+      "position": [0.28, -1.68, 1.78],
+      "innerRadius": 0.34,
+      "outerRadius": 0.48,
+      "color": "#ffd166"
+    },
+    {
+      "type": "highlight_ring",
+      "t": 6.88,
+      "duration": 0.72,
+      "position": [-1.22, -1.14, 1.25],
+      "innerRadius": 0.22,
+      "outerRadius": 0.34,
+      "color": "#48cae4"
+    },
+    {
+      "type": "highlight_ring",
+      "t": 7.55,
+      "duration": 0.72,
+      "position": [1.22, -1.26, 1.25],
+      "innerRadius": 0.22,
+      "outerRadius": 0.34,
+      "color": "#48cae4"
+    },
+    {
+      "type": "flow_stream",
+      "t": 7.35,
+      "count": 14,
+      "speed": 0.42,
+      "radius": 0.052,
+      "color": "#58c4f6",
+      "emissive": "#1e7fb8",
+      "points": [
+        [-2.05, -1.14, 0.98],
+        [-1.22, -1.14, 0.98],
+        [-1.22, -1.68, 0.98],
+        [-0.35, -1.78, 0.98],
+        [0.28, -1.72, 0.98],
+        [0.85, -1.68, 0.98],
+        [1.22, -1.65, 0.98],
+        [1.22, -1.26, 0.98],
+        [2.25, -1.26, 0.98]
+      ]
+    }
+  ],
+  "subtitles": [
+    { "start": 0.2, "end": 2.0, "text": "Begini cara kerja\nseptic tank di rumah" },
+    { "start": 2.2, "end": 4.2, "text": "Pertama, tanah digali\nuntuk ruang bawah tanah" },
+    { "start": 4.4, "end": 6.0, "text": "Septic tank beton\ndengan sekat pemisah" },
+    { "start": 6.1, "end": 8.0, "text": "Pipa inlet & outlet\ntersambung berurutan" },
+    { "start": 8.2, "end": 9.8, "text": "Air limbah terpisah\nlebih bersih & aman" }
+  ],
+  "audio": {
+    "ambientBed": true,
+    "sfx": [
+      { "type": "whoosh", "t": 0.1, "duration": 0.9, "gain": 0.10 },
+      { "type": "chime", "t": 1.18, "pitch": 587.3, "gain": 0.08 },
+      { "type": "excavate", "t": 2.1, "duration": 1.65, "gain": 0.24 },
+      { "type": "thud", "t": 5.05, "gain": 0.34 },
+      { "type": "chime", "t": 5.65, "pitch": 659.25, "gain": 0.11 },
+      { "type": "pipe_click", "t": 6.55, "pitch": 440.0, "gain": 0.22 },
+      { "type": "pipe_click", "t": 6.95, "pitch": 523.25, "gain": 0.22 },
+      { "type": "pipe_click", "t": 7.35, "pitch": 493.88, "gain": 0.22 },
+      { "type": "pipe_click", "t": 7.65, "pitch": 587.3, "gain": 0.22 },
+      { "type": "water", "t": 7.15, "duration": 2.65, "gain": 0.14 },
+      { "type": "whoosh", "t": 8.05, "duration": 1.1, "gain": 0.11 }
+    ]
+  }
+}
